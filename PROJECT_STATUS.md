@@ -11,6 +11,9 @@ Construir um fluxo reutilizável para produzir Shorts animados sobre assuntos va
 ## Diagnóstico da base
 - `templates/bridge/` é uma produção específica sobre a ponte de Broughton, não um gerador genérico.
 - `templates/bridge/story.ts` fixa 2.025 frames a 30 fps (67,5 segundos), com quinze tomadas e posições/câmeras ligadas àquela história.
+- `world.ts` constrói e anima a ponte, o rio, a cidade, os elementos de cena e os personagens específicos da narrativa.
+- `cast.ts` reutiliza o sistema de desenho em Canvas, mas importa diretamente personagens, expressões, posições e ações da história da ponte.
+- `paint.ts`, `ink.ts`, `lensblur.ts`, `grade.ts`, `shade.ts` e `cardshade.ts` contêm técnicas visuais potencialmente reaproveitáveis, mas ainda precisam ser isoladas e testadas.
 - `SKILL.md` original contém “English only”; as instruções adaptadas estão em `SKILL.pt-BR.md`.
 - O código usa React, TypeScript/TSX, Remotion, Three.js, React Three Fiber e postprocessing.
 - A importação original não continha `package.json`, configuração Remotion nem entry point `src/index.ts`.
@@ -21,27 +24,38 @@ Construir um fluxo reutilizável para produzir Shorts animados sobre assuntos va
 - Formato: vertical 9:16, 1080 × 1920, 30 fps.
 - Duração-alvo: cerca de 60 segundos; ajustar conforme a história.
 - Sem legendas/textos na tela por padrão.
-- Narração e desenho de som planejados por vídeo.
+- Narração, música e efeitos planejados por vídeo.
 - Personagens 2D expressivos em mundo 3D colorido, contornos desenhados, iluminação cinematográfica, profundidade e câmera fluida.
 - Conteúdo original por vídeo; não copiar histórias, personagens ou tomadas do exemplo.
 - Preservar créditos e licença MIT.
 
-## Estrutura inicial adicionada nesta branch
-- `package.json`: manifesto com versões exatas iniciais de Remotion, React, Three.js e React Three Fiber.
-- `tsconfig.json`: configuração inicial de TypeScript.
-- `remotion.config.ts`: configuração inicial do render, com concorrência limitada a 2.
-- `src/index.ts` e `src/Root.tsx`: entrada Remotion e composição técnica `BridgeReference`.
-- `.gitignore` e `public/README.md`.
+## Estrutura de projeto adicionada
+- `src/core/types.ts`: contrato genérico de histórias, cenas, entidades e keyframes.
+- `src/core/timeline.ts`: seleção de cenas, interpolação suave de câmera/objetos e verificação de intervalos.
+- `src/core/SceneRenderer.tsx`: renderizador inicial declarativo em Three.js/React Three Fiber, com primitivas 3D e personagens ilustrados provisórios em cartões 2D.
+- `src/videos/demo/story.ts`: demonstração técnica neutra com duas cenas, câmera e personagem animados.
+- `src/Root.tsx`: registra `GenericSceneDemo` e mantém `BridgeReference` separada.
+- `src/core/README.md`: descreve a separação entre motor e histórias e as limitações atuais.
+- `package.json`, `tsconfig.json`, `remotion.config.ts`, `src/index.ts`, `.gitignore` e `public/README.md`: estrutura inicial do projeto Remotion.
 
-As versões foram escolhidas a partir das versões estáveis publicadas nos registros dos pacotes no momento da configuração. Ainda precisam ser validadas com `npm install`, compilação e render real.
+## O que é genérico e o que ainda é referência
+- A nova pasta `src/core/` não importa a história da ponte.
+- A demonstração `src/videos/demo/` é apenas um teste estrutural, não um Short final.
+- `templates/bridge/` continua preservado como referência visual/técnica. Não foi declarado como motor genérico.
+- Os efeitos avançados da referência ainda não foram conectados ao renderizador genérico.
+- O sistema de áudio ainda não foi integrado ao novo fluxo.
+
+## Validação pendente
+- Nenhuma dependência foi instalada no Codespaces.
+- TypeScript ainda não foi compilado.
+- Remotion Studio ainda não foi aberto.
+- Nenhum quadro ou MP4 foi renderizado e inspecionado.
+- A aparência, desempenho WebGL e compatibilidade no Chromium do Codespaces ainda precisam de teste real.
 
 ## Próximas etapas
-1. Instalar as dependências e corrigir incompatibilidades reais.
-2. Renderizar um quadro de referência para validar WebGL/Chromium.
-3. Separar o motor visual reutilizável da história da ponte.
-4. Definir um formato de dados de cenas para histórias novas.
-5. Adaptar narração, música e efeitos por vídeo.
-6. Renderizar um teste curto original e executar QA.
-
-## Validação
-Ainda não há render de teste nesta branch. Nenhuma etapa de renderização foi declarada como concluída.
+1. Abrir esta branch no Codespaces e instalar dependências.
+2. Corrigir erros reais de instalação/TypeScript e abrir `GenericSceneDemo` no Remotion Studio.
+3. Renderizar poucos frames e revisar a imagem, sombras, enquadramento e personagem.
+4. Evoluir o sistema de personagens 2D e integrar gradualmente os efeitos reaproveitáveis da referência.
+5. Criar o sistema de áudio por vídeo (narração, música e efeitos).
+6. Só então produzir um primeiro Short original completo e executar QA.
