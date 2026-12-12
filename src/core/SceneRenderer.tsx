@@ -75,7 +75,7 @@ const Primitive: React.FC<{ entity: SceneEntity; frame: number }> = ({ entity, f
   if (entity.kind === "character") {
     return (
       <sprite position={pose.position} scale={[1.25 * pose.scale[0], 2.0 * pose.scale[1], pose.scale[2]]}>
-        <spriteMaterial map={characterTexture} transparent alphaTest={0.08} depthWrite={false} />
+        <spriteMaterial map={characterTexture!} transparent alphaTest={0.08} depthWrite={false} />
       </sprite>
     );
   }
