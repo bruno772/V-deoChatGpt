@@ -6,20 +6,24 @@ Projeto para produzir Shorts verticais com histórias originais sobre temas vari
 
 ## Estado atual
 
-O projeto está em adaptação. A base visual e técnica foi importada, e esta branch contém o primeiro esqueleto de um projeto Remotion.
+A adaptação está em andamento. A branch já tem uma primeira estrutura genérica de cenas, separada da história específica da ponte.
 
-- [`SKILL.pt-BR.md`](SKILL.pt-BR.md): instruções atuais para criar vídeos de temas variados em português.
-- [`PROJECT_STATUS.md`](PROJECT_STATUS.md): diagnóstico, decisões e etapas de validação.
-- [`src/`](src/): entrada e registro inicial do Remotion.
+- [`SKILL.pt-BR.md`](SKILL.pt-BR.md): instruções para criar vídeos variados em português.
+- [`PROJECT_STATUS.md`](PROJECT_STATUS.md): diagnóstico, decisões e validação pendente.
+- [`src/core/`](src/core/): contrato de histórias, timeline e primeiro renderizador genérico.
+- [`src/videos/demo/story.ts`](src/videos/demo/story.ts): demonstração técnica neutra de duas cenas.
 - [`templates/bridge/`](templates/bridge/): referência técnica visual original, ainda ligada à história da ponte.
 - [`templates/audio/`](templates/audio/): ferramentas de áudio importadas.
 - [`references/`](references/): estudos de estilo e relatórios técnicos.
 
-## Importante: ainda não está pronto para renderizar
+## Composições disponíveis
 
-A composição `BridgeReference` é somente uma referência para validar a instalação e o render. Ela não é o gerador genérico. A base original não trazia `package.json`, entry point nem configuração Remotion; esses arquivos iniciais foram criados nesta branch, mas ainda precisam ser instalados e testados no Codespaces.
+- `GenericSceneDemo`: demonstração inicial do motor genérico, com cenário 3D, personagem ilustrado provisório, keyframes e movimento de câmera.
+- `BridgeReference`: composição antiga, mantida isolada como referência visual/técnica; não é o gerador genérico.
 
-O template da ponte tem 2.025 frames (67,5 segundos) e câmeras, cenário e ações específicos daquela narrativa. Não basta trocar o texto da narração para produzir outra história. A próxima etapa é separar o motor visual dos dados de cada vídeo.
+## Importante: ainda não foi validado
+
+A estrutura genérica é um primeiro protótipo de arquitetura, não uma pipeline pronta nem um Short final. As dependências ainda não foram instaladas no Codespaces, o TypeScript não foi compilado e nenhuma prévia ou render foi inspecionada. O personagem da demonstração é provisório e os efeitos avançados, o sistema de áudio e as transições ainda não foram integrados.
 
 ## Como iniciar (depois de validar a instalação)
 
@@ -30,13 +34,13 @@ npm install
 npm run studio
 ```
 
-Para renderizar a composição de referência, depois que a instalação e a prévia forem confirmadas:
+No Remotion Studio, selecione `GenericSceneDemo` para conferir a estrutura inicial. Depois da instalação e da prévia, o comando de render de teste será:
 
 ```bash
-npm run render:reference
+npm run render:demo
 ```
 
-O render pode exigir ajustes de WebGL/Chromium e consumir memória e armazenamento consideráveis. Não rode o render completo sem confirmar primeiro que a prévia abre e que um teste curto funciona.
+Não rode um render completo antes de confirmar que a prévia abre e que um teste curto funciona. O render vertical pode consumir memória e armazenamento consideráveis no Codespaces.
 
 ## Regras de produção
 
