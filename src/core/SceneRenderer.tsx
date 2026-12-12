@@ -94,14 +94,16 @@ const Primitive: React.FC<{ entity: SceneEntity; frame: number }> = ({ entity, f
 const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ scene, frame }) => {
   const { camera, scene: threeScene } = useThree();
   const pose = cameraAt(scene, frame);
+  const background = useMemo(() => new THREE.Color(scene.background), [scene.background]);
+  const fog = useMemo(() => scene.fog ? new THREE.Fog(scene.fog.color, scene.fog.near, scene.fog.far) : null, [scene.fog?.color, scene.fog?.near, scene.fog?.far]);
   camera.position.set(...pose.position);
   camera.lookAt(...pose.lookAt);
   if (camera instanceof THREE.PerspectiveCamera) {
     camera.fov = pose.fov;
     camera.updateProjectionMatrix();
   }
-  threeScene.background = new THREE.Color(scene.background);
-  threeScene.fog = scene.fog ? new THREE.Fog(scene.fog.color, scene.fog.near, scene.fog.far) : null;
+  threeScene.background = background;
+  threeScene.fog = fog;
 
   return (
     <>
