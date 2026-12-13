@@ -113,7 +113,7 @@ const Character: React.FC<{ entity: SceneEntity; frame: number }> = ({ entity, f
         <circleGeometry args={[1, 40]} />
         <meshBasicMaterial color="#30243a" transparent opacity={0.2} depthWrite={false} />
       </mesh>
-      <mesh position={[0, 1.08 * pose.scale[1], 0]} rotation={[0, yaw, 0]} scale={size} customDepthMaterial={depthMaterial} castShadow receiveShadow onBeforeRender={(renderer) => { const rt = renderer.getRenderTarget(); CARD_K.uPx.value = (rt ? rt.height : renderer.domElement.height) / 1920; }}>
+      <mesh position={[0, 1.026 * pose.scale[1], 0]} rotation={[0, yaw, 0]} scale={size} customDepthMaterial={depthMaterial} castShadow receiveShadow onBeforeRender={(renderer) => { const rt = renderer.getRenderTarget(); CARD_K.uPx.value = (rt ? rt.height : renderer.domElement.height) / 1920; }}>
         <planeGeometry args={[1, 1]} />
         <primitive object={material} attach="material" />
       </mesh>
