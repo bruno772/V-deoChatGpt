@@ -43,7 +43,12 @@ export const demoStory: ShortStory = {
         {
           id: "walker",
           kind: "character",
-          color: "#e36f45",
+          characterStyle: "townsfolk",
+          characterVariant: 3,
+          characterMode: "stroll",
+          expression: "smile",
+          characterSeed: 5,
+          color: "#e36f45,
           position: [-2.7, 0, 1.35],
           motion: [
             { frame: 0, position: [-2.7, 0, 1.35] },
@@ -66,7 +71,7 @@ export const demoStory: ShortStory = {
       ],
       entities: [
         ...neighborhood,
-        { id: "walker", kind: "character", color: "#e36f45", position: [1.55, 0, 1.35] }
+        { id: "walker", kind: "character", characterStyle: "townsfolk", characterVariant: 1, characterMode: "stand", expression: "neutral", color: "#e36f45", position: [1.55, 0, 1.35] }
       ]
     }
   ]
