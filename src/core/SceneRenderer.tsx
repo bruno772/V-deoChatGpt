@@ -178,7 +178,8 @@ const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ sce
   const { camera, scene: threeScene } = useThree();
   const pose = cameraAt(scene, frame);
   const lightName = scene.light ?? "day";
-  const preset = LIGHTS[lightName];\n  const look = LOOK[lightName];
+  const preset = LIGHTS[lightName];
+  const look = LOOK[lightName];
   camera.position.set(...pose.position);
   camera.lookAt(...pose.lookAt);
   if (camera instanceof THREE.PerspectiveCamera) {
@@ -192,7 +193,9 @@ const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ sce
   TONE.uShadeLift.value.set(...preset.lift);
   TONE.uLambert.value = preset.lambert;
   TONE.uSideK.value = preset.sideK;
-  TONE.uTerm.value = preset.term;\n  TONE.uBounce.value.set(...look.bounce);\n  TONE.uSat.value = look.sat;
+  TONE.uTerm.value = preset.term;
+  TONE.uBounce.value.set(...look.bounce);
+  TONE.uSat.value = look.sat;
   CHAR.uCharTint.value.set(...preset.charTint);
   CHAR.uCharShade.value = preset.charShade;
   CHAR.uGrad.value = preset.charGrad;
