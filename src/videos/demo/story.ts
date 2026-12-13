@@ -1,15 +1,15 @@
 import type { ShortStory } from "../../core/types";
 
 const neighborhood = [
-  { id: "lawn", kind: "plane" as const, color: "#72a95f", position: [0, -0.08, 0] as [number, number, number], rotation: [-Math.PI / 2, 0, 0] as [number, number, number], dimensions: [32, 32, 1] as [number, number, number] },
-  { id: "garden-path", kind: "plane" as const, color: "#d8c29a", position: [0, -0.035, 2.8] as [number, number, number], rotation: [-Math.PI / 2, 0, 0] as [number, number, number], dimensions: [2.1, 8, 1] as [number, number, number] },
+  { id: "lawn", kind: "plane" as const, color: "#72a95f", surface: "grass" as const, position: [0, -0.08, 0] as [number, number, number], rotation: [-Math.PI / 2, 0, 0] as [number, number, number], dimensions: [32, 32, 1] as [number, number, number] },
+  { id: "garden-path", kind: "plane" as const, color: "#d8c29a", surface: "cobble" as const, position: [0, -0.035, 2.8] as [number, number, number], rotation: [-Math.PI / 2, 0, 0] as [number, number, number], dimensions: [2.1, 8, 1] as [number, number, number] },
   { id: "house-walls", kind: "box" as const, color: "#f0c58d", position: [0, 1.1, -2] as [number, number, number], dimensions: [3.4, 2.2, 2.5] as [number, number, number] },
-  { id: "roof-left", kind: "box" as const, color: "#a94f43", position: [-0.82, 2.38, -2] as [number, number, number], rotation: [0, 0, -0.58] as [number, number, number], dimensions: [2.15, 0.24, 2.9] as [number, number, number] },
-  { id: "roof-right", kind: "box" as const, color: "#a94f43", position: [0.82, 2.38, -2] as [number, number, number], rotation: [0, 0, 0.58] as [number, number, number], dimensions: [2.15, 0.24, 2.9] as [number, number, number] },
-  { id: "front-door", kind: "box" as const, color: "#76513c", position: [0, 0.72, -0.72] as [number, number, number], dimensions: [0.72, 1.42, 0.12] as [number, number, number] },
+  { id: "roof-left", kind: "box" as const, color: "#a94f43", surface: "roof" as const, position: [-0.82, 2.38, -2] as [number, number, number], rotation: [0, 0, -0.58] as [number, number, number], dimensions: [2.15, 0.24, 2.9] as [number, number, number] },
+  { id: "roof-right", kind: "box" as const, color: "#a94f43", surface: "roof" as const, position: [0.82, 2.38, -2] as [number, number, number], rotation: [0, 0, 0.58] as [number, number, number], dimensions: [2.15, 0.24, 2.9] as [number, number, number] },
+  { id: "front-door", kind: "box" as const, color: "#76513c", surface: "wood" as const, position: [0, 0.72, -0.72] as [number, number, number], dimensions: [0.72, 1.42, 0.12] as [number, number, number] },
   { id: "left-window", kind: "box" as const, color: "#8bc9d9", position: [-1.03, 1.48, -0.71] as [number, number, number], dimensions: [0.72, 0.72, 0.1] as [number, number, number] },
   { id: "right-window", kind: "box" as const, color: "#8bc9d9", position: [1.03, 1.48, -0.71] as [number, number, number], dimensions: [0.72, 0.72, 0.1] as [number, number, number] },
-  { id: "porch", kind: "box" as const, color: "#c79a68", position: [0, 0.12, -0.35] as [number, number, number], dimensions: [1.55, 0.2, 0.85] as [number, number, number] },
+  { id: "porch", kind: "box" as const, color: "#c79a68", surface: "wood" as const, position: [0, 0.12, -0.35] as [number, number, number], dimensions: [1.55, 0.2, 0.85] as [number, number, number] },
   { id: "tree-trunk", kind: "cylinder" as const, color: "#805334", position: [3.45, 0.9, -1] as [number, number, number], dimensions: [0.55, 1.8, 0.55] as [number, number, number] },
   { id: "tree-crown-main", kind: "sphere" as const, color: "#347e4b", position: [3.45, 2.35, -1] as [number, number, number], dimensions: [2.05, 2.2, 1.9] as [number, number, number] },
   { id: "tree-crown-left", kind: "sphere" as const, color: "#438d51", position: [2.8, 2.05, -0.9] as [number, number, number], dimensions: [1.25, 1.45, 1.3] as [number, number, number] },
