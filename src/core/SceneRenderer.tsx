@@ -16,6 +16,7 @@ import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../../templates/b
 import { grass, cobble, stone, planks, brick, roof } from "../../templates/bridge/paint";
 import type { SceneDefinition, SceneEntity, ShortStory, CharacterStyle, CharacterMode } from "./types";
 import { cameraAt, entityAt, sceneAt } from "./timeline";
+import { buildWorld } from "./world-builder";
 
 function surfaceTexture(surface?: SceneEntity["surface"], color = "#a94f43") {
   switch (surface) {
@@ -217,6 +218,7 @@ const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ sce
     .addScaledVector(right, Math.sin(az) * Math.cos(el))
     .addScaledVector(up, Math.sin(el));
   const sunPosition = camera.position.clone().addScaledVector(sunDirection, 100);
+  const environment = useMemo(() => scene.environment ? buildWorld(scene.environment) : null, [scene.environment]);
   const background = useMemo(() => new THREE.Color(scene.background), [scene.background]);
   const fog = useMemo(
     () => scene.fog ? new THREE.Fog(scene.fog.color, scene.fog.near, scene.fog.far) : null,
@@ -237,6 +239,7 @@ const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ sce
         shadow-bias={preset.bias} shadow-normalBias={preset.normalBias}
       />
       <directionalLight position={[-7, 5, -5]} intensity={0.18} color={preset.sky} />
+      {environment && <primitive object={environment} dispose={null} />}
       {scene.entities.map((entity) => <Primitive key={entity.id} entity={entity} frame={frame} />)}
       <OriginalPostStack light={lightName} focus={scene.depthOfField?.focus} cInf={scene.depthOfField?.cInf} />
     </>
