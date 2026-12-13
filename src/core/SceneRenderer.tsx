@@ -14,6 +14,8 @@ import { InkPass, NOINK } from "../../templates/bridge/ink";
 import { LensBlur, GrainEffect } from "../../templates/bridge/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../../templates/bridge/grade";
 import { grass, cobble, stone, planks, brick, roof } from "../../templates/bridge/paint";
+import { untone } from "../../templates/bridge/shade";
+import { OriginalSky } from "./OriginalSky";
 import type { SceneDefinition, SceneEntity, ShortStory, CharacterStyle, CharacterMode } from "./types";
 import { cameraAt, entityAt, sceneAt } from "./timeline";
 import { buildWorld } from "./world-builder";
@@ -220,11 +222,12 @@ const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ sce
   const sunPosition = camera.position.clone().addScaledVector(sunDirection, 100);
   const environment = useMemo(() => scene.environment ? buildWorld(scene.environment) : null, [scene.environment]);
   const background = useMemo(() => new THREE.Color(scene.background), [scene.background]);
-  const fog = useMemo(
-    () => scene.fog ? new THREE.Fog(scene.fog.color, scene.fog.near, scene.fog.far) : null,
-    [scene.fog?.color, scene.fog?.near, scene.fog?.far]
-  );
-  threeScene.background = background;
+  const fog = useMemo(() => {
+    if (scene.fog) return new THREE.Fog(scene.fog.color, scene.fog.near, scene.fog.far);
+    if (scene.environment) return new THREE.Fog(untone(preset.fog), preset.fogNear, preset.fogFar);
+    return null;
+  }, [scene.fog?.color, scene.fog?.near, scene.fog?.far, scene.environment, preset.fog, preset.fogNear, preset.fogFar]);
+  threeScene.background = scene.environment ? null : background;
   threeScene.fog = fog;
 
   return (
@@ -240,6 +243,7 @@ const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ sce
       />
       <directionalLight position={[-7, 5, -5]} intensity={0.18} color={preset.sky} />
       {environment && <primitive object={environment} dispose={null} />}
+      {environment && <OriginalSky light={lightName} />}
       {scene.entities.map((entity) => <Primitive key={entity.id} entity={entity} frame={frame} />)}
       <OriginalPostStack light={lightName} focus={scene.depthOfField?.focus} cInf={scene.depthOfField?.cInf} />
     </>
