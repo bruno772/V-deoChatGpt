@@ -244,7 +244,8 @@ export const SceneRenderer: React.FC<{ story: ShortStory }> = ({ story }) => {
         gl={{ antialias: false, stencil: false, powerPreference: "high-performance", preserveDrawingBuffer: true, toneMappingExposure: 1.0 }}
         camera={{ position: [0, 4, 10], fov: 40, near: 0.2, far: 1500 }}
       >
-        <SceneContent scene={scene} frame={localFrame} />\n      <Settle />
+        <SceneContent scene={scene} frame={localFrame} />
+      <Settle />
       </ThreeCanvas>
     </AbsoluteFill>
   );
