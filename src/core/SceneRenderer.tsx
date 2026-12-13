@@ -3,10 +3,15 @@ import * as THREE from "three";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
+import { EffectComposer } from "@react-three/postprocessing";
+import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import type { Outfit } from "../../templates/bridge/toon";
 import { bodyFront, townsfolk, soldier, KID, OFFICER, Pen } from "../../templates/bridge/toon";
 import { cardShade } from "../../templates/bridge/cardshade";
 import { twoTone } from "../../templates/bridge/shade";
+import { InkPass, NOINK } from "../../templates/bridge/ink";
+import { LensBlur, GrainEffect } from "../../templates/bridge/lensblur";
+import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../../templates/bridge/grade";
 import { grass, cobble, stone, planks, brick, roof } from "../../templates/bridge/paint";
 import type { SceneDefinition, SceneEntity, ShortStory, CharacterStyle } from "./types";
 import { cameraAt, entityAt, sceneAt } from "./timeline";
@@ -44,47 +49,32 @@ const Character: React.FC<{ entity: SceneEntity; frame: number }> = ({ entity, f
     return t;
   }, [canvas]);
   const outfit = useMemo(() => outfitFor(entity.characterStyle, entity.color), [entity.characterStyle, entity.color]);
-  const material = useMemo(() => {
-    const m = cardShade(new THREE.MeshLambertMaterial({
-      map: texture, transparent: true, alphaTest: 0.5,
-      side: THREE.DoubleSide, depthWrite: true,
-    }));
-    m.alphaToCoverage = false;
-    return m;
-  }, [texture]);
+  const material = useMemo(() => cardShade(new THREE.MeshLambertMaterial({
+    map: texture, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, depthWrite: true,
+  })), [texture]);
 
-  // Draw with the original hand-built character system from toon.ts on every frame.
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not create the original toon drawing canvas.");
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   bodyFront(new Pen(ctx), outfit, {
-    phase: frame / 30,
-    expr: entity.expression ?? "neutral",
+    phase: frame / 30, expr: entity.expression ?? "neutral",
     mode: entity.motion?.length ? "march" : "stand",
-    light: -Math.PI / 4,
-    seed: 3,
+    light: -Math.PI / 4, seed: 3,
   });
   texture.needsUpdate = true;
 
-  useEffect(() => () => {
-    texture.dispose();
-    material.dispose();
-  }, [texture, material]);
+  useEffect(() => () => { texture.dispose(); material.dispose(); }, [texture, material]);
 
   const yaw = Math.atan2(camera.position.x - pose.position[0], camera.position.z - pose.position[2]);
-  const size: [number, number, number] = [
-    1.296 * pose.scale[0],
-    2.16 * pose.scale[1],
-    pose.scale[2],
-  ];
+  const size: [number, number, number] = [1.296 * pose.scale[0], 2.16 * pose.scale[1], pose.scale[2]];
   return (
     <group position={pose.position}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.018, 0]} scale={[0.46 * pose.scale[0], 0.16, 1]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.018, 0]} scale={[0.46 * pose.scale[0], 0.16, 1]} layers={NOINK}>
         <circleGeometry args={[1, 40]} />
         <meshBasicMaterial color="#30243a" transparent opacity={0.2} depthWrite={false} />
       </mesh>
-      <mesh position={[0, 1.08 * pose.scale[1], 0]} rotation={[0, yaw, 0]} scale={size}>
+      <mesh position={[0, 1.08 * pose.scale[1], 0]} rotation={[0, yaw, 0]} scale={size} layers={NOINK}>
         <planeGeometry args={[1, 1]} />
         <primitive object={material} attach="material" />
       </mesh>
@@ -103,28 +93,66 @@ const Primitive: React.FC<{ entity: SceneEntity; frame: number }> = ({ entity, f
     }
   }, [entity.kind]);
   const surface = useMemo(() => surfaceTexture(entity.surface, entity.color), [entity.surface, entity.color]);
-  const material = useMemo(() => {
-    const m = new THREE.MeshLambertMaterial({
-      color: surface ? "#ffffff" : entity.color,
-      map: surface,
-      side: entity.kind === "plane" ? THREE.DoubleSide : THREE.FrontSide,
-    });
-    return twoTone(m);
-  }, [entity.color, entity.kind, surface]);
+  const material = useMemo(() => twoTone(new THREE.MeshLambertMaterial({
+    color: surface ? "#ffffff" : entity.color,
+    map: surface,
+    side: entity.kind === "plane" ? THREE.DoubleSide : THREE.FrontSide,
+  })), [entity.color, entity.kind, surface]);
 
-  useEffect(() => () => {
-    geometry.dispose();
-    material.dispose();
-    // Procedural paint textures are shared and managed by paint.ts; do not dispose them here.
-  }, [geometry, material]);
+  useEffect(() => () => { geometry.dispose(); material.dispose(); }, [geometry, material]);
 
   if (entity.kind === "character") return <Character entity={entity} frame={frame} />;
   const base = entity.dimensions ?? [1, 1, 1];
-  const scale: [number, number, number] = [
-    base[0] * pose.scale[0], base[1] * pose.scale[1], base[2] * pose.scale[2],
-  ];
+  const scale: [number, number, number] = [base[0] * pose.scale[0], base[1] * pose.scale[1], base[2] * pose.scale[2]];
+  return <mesh geometry={geometry} material={material} position={pose.position} rotation={pose.rotation} scale={scale} castShadow receiveShadow />;
+};
+
+const makeBloom = () => new BloomEffect({
+  blendFunction: BlendFunction.ADD, intensity: 0.5,
+  luminanceThreshold: 1.0, luminanceSmoothing: 0.2,
+  mipmapBlur: true, levels: 6, radius: 0.6,
+});
+
+const OriginalPostStack: React.FC = () => {
+  const { camera, scene } = useThree();
+  const cam = camera as THREE.PerspectiveCamera;
+  const fx = useMemo(() => ({
+    ink: new InkPass(scene, cam),
+    lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
+    bloom: makeBloom(),
+    tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
+    grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),
+    grain: new GrainEffect({ amount: 0.025, cellPx: 1.5 }),
+  }), [camera, scene]);
+
+  useEffect(() => () => {
+    fx.ink.dispose();
+    fx.lens.dispose();
+    fx.bloom.dispose();
+    fx.tone.dispose();
+    fx.grade.dispose();
+    fx.grain.dispose();
+  }, [fx]);
+
+  const frame = useCurrentFrame();
+  const target = new THREE.Vector3();
+  cam.getWorldDirection(target);
+  const focusDistance = 12; // neutral default; scene-specific focus can be added to story data later
+  fx.lens.focus = focusDistance;
+  fx.lens.cInf = 0; // keep every generic demo plane sharp until its shot defines a focus pull
+  gradeFor(fx.grade, "day");
+  fx.grain.seed = frame;
+
   return (
-    <mesh geometry={geometry} material={material} position={pose.position} rotation={pose.rotation} scale={scale} castShadow receiveShadow />
+    <EffectComposer multisampling={4}>
+      <primitive object={fx.ink} dispose={null} />
+      <primitive object={fx.lens.pre} dispose={null} />
+      <primitive object={fx.lens.main} dispose={null} />
+      <primitive object={fx.bloom} dispose={null} />
+      <primitive object={fx.tone} dispose={null} />
+      <primitive object={fx.grade} dispose={null} />
+      {/* Grain is intentionally available but disabled, matching the source short's default. */}
+    </EffectComposer>
   );
 };
 
@@ -140,6 +168,8 @@ const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ sce
   camera.lookAt(...pose.lookAt);
   if (camera instanceof THREE.PerspectiveCamera) {
     camera.fov = pose.fov;
+    camera.near = 0.2;
+    camera.far = 1500;
     camera.updateProjectionMatrix();
   }
   threeScene.background = background;
@@ -158,6 +188,7 @@ const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ sce
       />
       <directionalLight position={[-7, 5, -5]} intensity={0.28} color="#a9caff" />
       {scene.entities.map((entity) => <Primitive key={entity.id} entity={entity} frame={frame} />)}
+      <OriginalPostStack />
     </>
   );
 };
@@ -170,8 +201,8 @@ export const SceneRenderer: React.FC<{ story: ShortStory }> = ({ story }) => {
     <AbsoluteFill style={{ backgroundColor: scene.background }}>
       <ThreeCanvas
         width={story.width} height={story.height} shadows
-        gl={{ antialias: true, powerPreference: "high-performance" }}
-        camera={{ position: [0, 4, 10], fov: 40, near: 0.1, far: 500 }}
+        gl={{ antialias: false, stencil: false, powerPreference: "high-performance", preserveDrawingBuffer: true, toneMappingExposure: 1.0 }}
+        camera={{ position: [0, 4, 10], fov: 40, near: 0.2, far: 1500 }}
       >
         <SceneContent scene={scene} frame={localFrame} />
       </ThreeCanvas>
