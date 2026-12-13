@@ -38,10 +38,13 @@ export type SceneDefinition = {
   depthOfField?: { focus?: number; cInf?: number };
   camera: CameraKeyframe[]; entities: SceneEntity[];
 };
+export type WorldGroundKind = "grass" | "cobble" | "stone" | "wood" | "brick";
+export type WorldStructureKind = "stone-wall" | "wood-fence" | "wood-platform" | "stone-platform";
 export type WorldDefinition = {
-  ground?: { id: string; kind: "grass" | "cobble"; position: Vec3; size: [number, number] }[];
+  ground?: { id: string; kind: WorldGroundKind; position: Vec3; size: [number, number] }[];
   houses?: { id: string; position: Vec3; size: [number, number, number]; rotationY?: number; style?: number }[];
   props?: { id: string; model: string; position: Vec3; height: number; rotationY?: number }[];
+  structures?: { id: string; kind: WorldStructureKind; position: Vec3; size: Vec3; rotationY?: number }[];
 };
 export type ShortStory = {
   id: string; title: string; fps: number; width: number; height: number;
