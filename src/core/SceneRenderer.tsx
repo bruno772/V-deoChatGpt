@@ -17,7 +17,7 @@ import { grass, cobble, stone, planks, brick, roof } from "../../templates/bridg
 import { untone } from "../../templates/bridge/shade";
 import { OriginalSky } from "./OriginalSky";
 import type { SceneDefinition, SceneEntity, ShortStory, CharacterStyle, CharacterMode } from "./types";
-import { cameraAt, entityAt, sceneAt } from "./timeline";
+import { cameraAt, entityAt, sceneLayersAt } from "./timeline";
 import { buildWorld } from "./world-builder";
 
 function surfaceTexture(surface?: SceneEntity["surface"], color = "#a94f43") {
@@ -250,20 +250,33 @@ const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ sce
   );
 };
 
+const SceneLayerView: React.FC<{ story: ShortStory; scene: SceneDefinition; localFrame: number; alpha: number }> = ({ story, scene, localFrame, alpha }) => (
+  <AbsoluteFill style={{ opacity: alpha, backgroundColor: scene.background }}>
+    <ThreeCanvas
+      width={story.width} height={story.height} shadows
+      gl={{ antialias: false, stencil: false, powerPreference: "high-performance", preserveDrawingBuffer: true, toneMappingExposure: 1.0 }}
+      camera={{ position: [0, 4, 10], fov: 40, near: 0.2, far: 1500 }}
+    >
+      <SceneContent scene={scene} frame={localFrame} />
+      <Settle />
+    </ThreeCanvas>
+  </AbsoluteFill>
+);
+
 export const SceneRenderer: React.FC<{ story: ShortStory }> = ({ story }) => {
   const frame = useCurrentFrame();
-  const scene = sceneAt(story.scenes, frame);
-  const localFrame = frame - scene.start;
+  const layers = sceneLayersAt(story.scenes, frame);
   return (
-    <AbsoluteFill style={{ backgroundColor: scene.background }}>
-      <ThreeCanvas
-        width={story.width} height={story.height} shadows
-        gl={{ antialias: false, stencil: false, powerPreference: "high-performance", preserveDrawingBuffer: true, toneMappingExposure: 1.0 }}
-        camera={{ position: [0, 4, 10], fov: 40, near: 0.2, far: 1500 }}
-      >
-        <SceneContent scene={scene} frame={localFrame} />
-      <Settle />
-      </ThreeCanvas>
+    <AbsoluteFill style={{ backgroundColor: layers[0].scene.background }}>
+      {layers.map((layer) => (
+        <SceneLayerView
+          key={layer.scene.id}
+          story={story}
+          scene={layer.scene}
+          localFrame={layer.localFrame}
+          alpha={layer.alpha}
+        />
+      ))}
     </AbsoluteFill>
   );
 };
