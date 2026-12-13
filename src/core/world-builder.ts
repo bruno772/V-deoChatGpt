@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Batch, V, boxGeo, house, lam, prop, setBuildSightLines, type Kit } from "../../templates/bridge/build";
+import { Batch, V, boxGeo, house, lam, prop, withBuildSightLines, type Kit } from "../../templates/bridge/build";
 import { grassHD, cobbleHD, stoneHD, planksHD, brick } from "../../templates/bridge/paint";
 import type { Vec3, WorldGroundKind, WorldStructureKind } from "./types";
 
@@ -81,7 +81,6 @@ export function buildWorld(definition: WorldDefinition, kit: Kit = {}): THREE.Gr
   const root = new THREE.Group();
   root.name = "OriginalStyleWorld";
   const batch = new Batch();
-  setBuildSightLines([]);
 
   for (const tile of definition.ground ?? []) {
     const geometry = new THREE.PlaneGeometry(tile.size[0], tile.size[1]);
@@ -90,21 +89,24 @@ export function buildWorld(definition: WorldDefinition, kit: Kit = {}): THREE.Gr
       new THREE.Matrix4().makeTranslation(...tile.position));
   }
 
-  for (const building of definition.houses ?? []) {
-    house(
-      batch,
-      building.position[0], building.position[2], building.rotationY ?? 0,
-      building.size[0], building.size[1], building.size[2],
-      building.style ?? 0, building.position[1],
-    );
-  }
-
-  for (const structure of definition.structures ?? []) buildStructure(batch, structure);
-
-  for (const item of definition.props ?? []) {
-    prop(batch, kit, item.model, item.position[0], item.position[1], item.position[2],
-      item.height, item.rotationY ?? 0);
-  }
+  withBuildSightLines([], () => {
+    for (const building of definition.houses ?? []) {
+      house(
+        batch,
+        building.position[0], building.position[2], building.rotationY ?? 0,
+        building.size[0], building.size[1], building.size[2],
+        building.style ?? 0, building.position[1],
+      );
+    }
+  
+    for (const structure of definition.structures ?? []) buildStructure(batch, structure);
+  
+    for (const item of definition.props ?? []) {
+      prop(batch, kit, item.model, item.position[0], item.position[1], item.position[2],
+        item.height, item.rotationY ?? 0);
+    }
+  
+  });
 
   batch.build(root);
   root.updateMatrixWorld(true);
