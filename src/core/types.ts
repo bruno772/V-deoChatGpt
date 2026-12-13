@@ -16,12 +16,15 @@ export type CameraKeyframe = {
   fov?: number;
 };
 
+export type SurfaceStyle = "grass" | "cobble" | "stone" | "wood" | "brick" | "roof";
+
 export type PrimitiveKind = "box" | "sphere" | "cylinder" | "plane" | "character";
 
 export type SceneEntity = {
   id: string;
   kind: PrimitiveKind;
   color: string;
+  surface?: SurfaceStyle;
   position: Vec3;
   rotation?: Vec3;
   scale?: Vec3;
