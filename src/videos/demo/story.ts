@@ -62,6 +62,7 @@ export const demoStory: ShortStory = {
       end: 300,
       background: "#f3b17c",
       light: "golden",
+      transitionIn: { type: "crossfade", duration: 8 },
       environment,
       depthOfField: { focus: 10, cInf: 16 },
       camera: [
