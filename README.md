@@ -10,7 +10,7 @@ A adaptação está em andamento. A branch já tem uma primeira estrutura genér
 
 - [`SKILL.pt-BR.md`](SKILL.pt-BR.md): instruções para criar vídeos variados em português.
 - [`PROJECT_STATUS.md`](PROJECT_STATUS.md): diagnóstico, decisões e validação pendente.
-- [`src/core/`](src/core/): contrato de histórias, timeline e primeiro renderizador genérico.
+- [`src/core/`](src/core/): contrato de histórias, timeline e renderizador genérico com materiais procedurais reaproveitados da referência.
 - [`src/videos/demo/story.ts`](src/videos/demo/story.ts): demonstração técnica neutra de duas cenas.
 - [`templates/bridge/`](templates/bridge/): referência técnica visual original, ainda ligada à história da ponte.
 - [`templates/audio/`](templates/audio/): ferramentas de áudio importadas.
@@ -18,12 +18,14 @@ A adaptação está em andamento. A branch já tem uma primeira estrutura genér
 
 ## Composições disponíveis
 
-- `GenericSceneDemo`: demonstração inicial do motor genérico, com cenário 3D, personagem ilustrado provisório, keyframes e movimento de câmera.
+- `GenericSceneDemo`: demonstração inicial do motor genérico, com cenário 3D, personagem ilustrado provisório, superfícies pintadas, keyframes e movimento de câmera.
 - `BridgeReference`: composição antiga, mantida isolada como referência visual/técnica; não é o gerador genérico.
 
-## Importante: ainda não foi validado
+## Estado de validação
 
-A estrutura genérica é um primeiro protótipo de arquitetura, não uma pipeline pronta nem um Short final. As dependências ainda não foram instaladas no Codespaces, o TypeScript não foi compilado e nenhuma prévia ou render foi inspecionada. O personagem da demonstração é provisório e os efeitos avançados, o sistema de áudio e as transições ainda não foram integrados.
+A estrutura genérica continua sendo um protótipo, não uma pipeline pronta nem um Short final. O usuário já instalou as dependências e abriu `GenericSceneDemo` no Codespaces. O renderizador agora reutiliza os pintores procedurais de grama, pedras, madeira e telhas da base original. Foi adicionado `npm run typecheck` e um workflow no GitHub Actions; a primeira execução está em andamento.
+
+O personagem ainda é provisório. Efeitos avançados, transições e sistema de áudio ainda não foram integrados, e a nova aparência precisa ser conferida em um render real.
 
 ## Como iniciar (depois de validar a instalação)
 
@@ -31,10 +33,11 @@ No terminal do Codespaces, na branch `setup/generic-ptbr-pipeline`:
 
 ```bash
 npm install
+npm run typecheck
 npm run studio
 ```
 
-No Remotion Studio, selecione `GenericSceneDemo` para conferir a estrutura inicial. Depois da instalação e da prévia, o comando de render de teste será:
+No Remotion Studio, selecione `GenericSceneDemo` para conferir a estrutura inicial. Depois de conferir a prévia, o comando de render de teste é:
 
 ```bash
 npm run render:demo
