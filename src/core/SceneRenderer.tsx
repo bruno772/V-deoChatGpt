@@ -6,7 +6,7 @@ import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import type { Outfit } from "../../templates/bridge/toon";
-import { bodyFront, townsfolk, soldier, KID, OFFICER, Pen } from "../../templates/bridge/toon";
+import { bodyFront, townsfolk, soldier, KID, OFFICER, SKINS, Pen } from "../../templates/bridge/toon";
 import { cardShade, CARD_K } from "../../templates/bridge/cardshade";
 import { twoTone, TONE, CHAR } from "../../templates/bridge/shade";
 import { LIGHTS, LOOK } from "../../templates/bridge/lights";
@@ -14,7 +14,7 @@ import { InkPass, NOINK } from "../../templates/bridge/ink";
 import { LensBlur, GrainEffect } from "../../templates/bridge/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../../templates/bridge/grade";
 import { grass, cobble, stone, planks, brick, roof } from "../../templates/bridge/paint";
-import type { SceneDefinition, SceneEntity, ShortStory, CharacterStyle } from "./types";
+import type { SceneDefinition, SceneEntity, ShortStory, CharacterStyle, CharacterMode } from "./types";
 import { cameraAt, entityAt, sceneAt } from "./timeline";
 
 function surfaceTexture(surface?: SceneEntity["surface"], color = "#a94f43") {
@@ -29,8 +29,11 @@ function surfaceTexture(surface?: SceneEntity["surface"], color = "#a94f43") {
   }
 }
 
-function outfitFor(style: CharacterStyle = "townsfolk", jacketColor?: string): Outfit {
-  const base = style === "soldier" ? soldier(0) : style === "kid" ? { ...KID } : style === "officer" ? { ...OFFICER } : townsfolk(0);
+function outfitFor(style: CharacterStyle = "townsfolk", variant = 0, jacketColor?: string): Outfit {
+  const base = style === "soldier" ? soldier(variant)
+    : style === "kid" ? { ...KID, skin: SKINS[variant % SKINS.length] }
+    : style === "officer" ? { ...soldier(variant, OFFICER) }
+    : townsfolk(variant);
   return jacketColor ? { ...base, jacket: jacketColor } : base;
 }
 
@@ -49,7 +52,7 @@ const Character: React.FC<{ entity: SceneEntity; frame: number }> = ({ entity, f
     t.generateMipmaps = true;
     return t;
   }, [canvas]);
-  const outfit = useMemo(() => outfitFor(entity.characterStyle, entity.color), [entity.characterStyle, entity.color]);
+  const outfit = useMemo(() => outfitFor(entity.characterStyle, entity.characterVariant ?? 0, entity.color), [entity.characterStyle, entity.characterVariant, entity.color]);
   const material = useMemo(() => cardShade(new THREE.MeshLambertMaterial({
     map: texture, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, depthWrite: true,
   })), [texture]);
@@ -63,8 +66,12 @@ const Character: React.FC<{ entity: SceneEntity; frame: number }> = ({ entity, f
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   bodyFront(new Pen(ctx), outfit, {
     phase: frame / 30, expr: entity.expression ?? "neutral",
-    mode: entity.motion?.length ? "march" : "stand",
-    light: -Math.PI / 4, seed: 3,
+    mode: entity.characterMode ?? (entity.motion?.length ? "march" : "stand") as CharacterMode,
+    facing: entity.characterFacing ?? 0,
+    tilt: entity.characterTilt ?? 0,
+    headTilt: entity.characterHeadTilt ?? 0,
+    wave: entity.characterWave,
+    light: -Math.PI / 4, seed: entity.characterSeed ?? 3,
   });
   texture.needsUpdate = true;
 
