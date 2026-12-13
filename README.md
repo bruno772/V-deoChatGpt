@@ -23,7 +23,7 @@ A adaptação está em andamento. A branch já tem uma primeira estrutura genér
 
 ## Estado de validação
 
-A estrutura genérica continua sendo um protótipo, não uma pipeline pronta nem um Short final. O usuário já instalou as dependências e abriu `GenericSceneDemo` no Codespaces. O renderizador agora reutiliza os pintores procedurais de grama, pedras, madeira e telhas da base original. Foi adicionado `npm run typecheck` e um workflow no GitHub Actions; a primeira execução está em andamento.
+A estrutura genérica continua sendo um protótipo, não uma pipeline pronta nem um Short final. O usuário já instalou as dependências e abriu `GenericSceneDemo` no Codespaces. O renderizador agora reutiliza os pintores procedurais de grama, pedras, madeira e telhas da base original. Foi adicionado `npm run typecheck` e um workflow no GitHub Actions; a primeira execução do GitHub Actions concluiu com sucesso: instalação de dependências e `npm run typecheck` passaram.
 
 O personagem ainda é provisório. Efeitos avançados, transições e sistema de áudio ainda não foram integrados, e a nova aparência precisa ser conferida em um render real.
 
