@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, useCurrentFrame, continueRender, delayRender } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import type { Outfit } from "../../templates/bridge/toon";
 import { bodyFront, townsfolk, soldier, KID, OFFICER, Pen } from "../../templates/bridge/toon";
-import { cardShade } from "../../templates/bridge/cardshade";
+import { cardShade, CARD_K } from "../../templates/bridge/cardshade";
 import { twoTone, TONE, CHAR } from "../../templates/bridge/shade";
 import { LIGHTS } from "../../templates/bridge/lights";
 import { InkPass, NOINK } from "../../templates/bridge/ink";
@@ -53,6 +53,9 @@ const Character: React.FC<{ entity: SceneEntity; frame: number }> = ({ entity, f
   const material = useMemo(() => cardShade(new THREE.MeshLambertMaterial({
     map: texture, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, depthWrite: true,
   })), [texture]);
+  const depthMaterial = useMemo(() => new THREE.MeshDepthMaterial({
+    depthPacking: THREE.RGBADepthPacking, map: texture, alphaTest: 0.5, side: THREE.DoubleSide,
+  }), [texture]);
 
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not create the original toon drawing canvas.");
@@ -65,7 +68,7 @@ const Character: React.FC<{ entity: SceneEntity; frame: number }> = ({ entity, f
   });
   texture.needsUpdate = true;
 
-  useEffect(() => () => { texture.dispose(); material.dispose(); }, [texture, material]);
+  useEffect(() => () => { texture.dispose(); material.dispose(); depthMaterial.dispose(); }, [texture, material, depthMaterial]);
 
   const yaw = Math.atan2(camera.position.x - pose.position[0], camera.position.z - pose.position[2]);
   const size: [number, number, number] = [1.296 * pose.scale[0], 2.16 * pose.scale[1], pose.scale[2]];
@@ -75,7 +78,7 @@ const Character: React.FC<{ entity: SceneEntity; frame: number }> = ({ entity, f
         <circleGeometry args={[1, 40]} />
         <meshBasicMaterial color="#30243a" transparent opacity={0.2} depthWrite={false} />
       </mesh>
-      <mesh position={[0, 1.08 * pose.scale[1], 0]} rotation={[0, yaw, 0]} scale={size}>
+      <mesh position={[0, 1.08 * pose.scale[1], 0]} rotation={[0, yaw, 0]} scale={size} customDepthMaterial={depthMaterial} castShadow receiveShadow onBeforeRender={(renderer) => { const rt = renderer.getRenderTarget(); CARD_K.uPx.value = (rt ? rt.height : renderer.domElement.height) / 1920; }}>
         <planeGeometry args={[1, 1]} />
         <primitive object={material} attach="material" />
       </mesh>
@@ -154,6 +157,23 @@ const OriginalPostStack: React.FC<{ light: "day" | "golden"; focus?: number; cIn
   );
 };
 
+const Settle: React.FC = () => {
+  const frame = useCurrentFrame();
+  const advance = useThree((state) => state.advance);
+  useEffect(() => {
+    const handle = delayRender("settle original post-processing");
+    const id = requestAnimationFrame(() => {
+      advance(performance.now());
+      continueRender(handle);
+    });
+    return () => {
+      cancelAnimationFrame(id);
+      continueRender(handle);
+    };
+  }, [frame, advance]);
+  return null;
+};
+
 const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ scene, frame }) => {
   const { camera, scene: threeScene } = useThree();
   const pose = cameraAt(scene, frame);
@@ -224,7 +244,7 @@ export const SceneRenderer: React.FC<{ story: ShortStory }> = ({ story }) => {
         gl={{ antialias: false, stencil: false, powerPreference: "high-performance", preserveDrawingBuffer: true, toneMappingExposure: 1.0 }}
         camera={{ position: [0, 4, 10], fov: 40, near: 0.2, far: 1500 }}
       >
-        <SceneContent scene={scene} frame={localFrame} />
+        <SceneContent scene={scene} frame={localFrame} />\n      <Settle />
       </ThreeCanvas>
     </AbsoluteFill>
   );
