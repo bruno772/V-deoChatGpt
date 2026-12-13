@@ -136,8 +136,6 @@ const OriginalPostStack: React.FC<{ light: "day" | "golden"; focus?: number; cIn
   }, [fx]);
 
   const frame = useCurrentFrame();
-  const target = new THREE.Vector3();
-  cam.getWorldDirection(target);
   fx.lens.focus = focus;
   fx.lens.cInf = cInf;
   gradeFor(fx.grade, light);
@@ -161,6 +159,14 @@ const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ sce
   const pose = cameraAt(scene, frame);
   const lightName = scene.light ?? "day";
   const preset = LIGHTS[lightName];
+  camera.position.set(...pose.position);
+  camera.lookAt(...pose.lookAt);
+  if (camera instanceof THREE.PerspectiveCamera) {
+    camera.fov = pose.fov;
+    camera.near = 0.2;
+    camera.far = 1500;
+    camera.updateProjectionMatrix();
+  }
   TONE.uLitCol.value.set(...preset.lit);
   TONE.uShadeCol.value.set(...preset.shade);
   TONE.uShadeLift.value.set(...preset.lift);
@@ -186,14 +192,6 @@ const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ sce
     () => scene.fog ? new THREE.Fog(scene.fog.color, scene.fog.near, scene.fog.far) : null,
     [scene.fog?.color, scene.fog?.near, scene.fog?.far]
   );
-  camera.position.set(...pose.position);
-  camera.lookAt(...pose.lookAt);
-  if (camera instanceof THREE.PerspectiveCamera) {
-    camera.fov = pose.fov;
-    camera.near = 0.2;
-    camera.far = 1500;
-    camera.updateProjectionMatrix();
-  }
   threeScene.background = background;
   threeScene.fog = fog;
 
