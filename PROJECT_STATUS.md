@@ -42,20 +42,23 @@ Construir um fluxo reutilizável para produzir Shorts animados sobre assuntos va
 - A nova pasta `src/core/` não importa a história da ponte.
 - A demonstração `src/videos/demo/` é apenas um teste estrutural, não um Short final.
 - `templates/bridge/` continua preservado como referência visual/técnica. Não foi declarado como motor genérico.
-- Os efeitos avançados da referência ainda não foram conectados ao renderizador genérico.
+- Os efeitos avançados de pós-processamento (profundidade de campo, color grading e granulação) ainda não foram conectados ao renderizador genérico.
 - O sistema de áudio ainda não foi integrado ao novo fluxo.
+- O projeto agora tem `npm run typecheck` e um workflow do GitHub Actions para verificar TypeScript em pushes e pull requests.
 
-## Validação pendente
-- Nenhuma dependência foi instalada no Codespaces.
-- TypeScript ainda não foi compilado.
-- Remotion Studio ainda não foi aberto.
-- Nenhum quadro ou MP4 foi renderizado e inspecionado.
-- A aparência, desempenho WebGL e compatibilidade no Chromium do Codespaces ainda precisam de teste real.
+## Validação
+- O usuário já instalou as dependências no Codespaces e abriu o Remotion Studio.
+- `GenericSceneDemo` foi aberto; a primeira versão foi considerada visualmente fraca pelo usuário.
+- As texturas procedurais foram conectadas ao renderizador e aplicadas ao gramado, caminho, telhado, porta e varanda da demonstração.
+- Ainda falta executar `npm run typecheck` e confirmar o resultado do workflow automático.
+- Nenhum MP4 final foi renderizado e inspecionado após estas mudanças.
+- A aparência final, desempenho WebGL e compatibilidade no Chromium do Codespaces ainda precisam de validação visual.
 
 ## Próximas etapas
 1. Abrir esta branch no Codespaces e instalar dependências.
 2. Corrigir erros reais de instalação/TypeScript e abrir `GenericSceneDemo` no Remotion Studio.
-3. Renderizar poucos frames e revisar a imagem, sombras, enquadramento e personagem.
-4. Evoluir o sistema de personagens 2D e integrar gradualmente os efeitos reaproveitáveis da referência.
-5. Criar o sistema de áudio por vídeo (narração, música e efeitos).
-6. Só então produzir um primeiro Short original completo e executar QA.
+3. Executar `npm run typecheck` e corrigir eventuais erros apontados pelo compilador.
+4. Renderizar uma amostra curta e revisar materiais, sombras, enquadramento e personagem.
+5. Evoluir o sistema de personagens 2D e integrar gradualmente os efeitos reaproveitáveis da referência.
+6. Criar o sistema de áudio por vídeo (narração, música e efeitos).
+7. Só então produzir um primeiro Short original completo e executar QA.
