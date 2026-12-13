@@ -138,10 +138,9 @@ const OriginalPostStack: React.FC<{ light: "day" | "golden"; focus?: number; cIn
   const frame = useCurrentFrame();
   const target = new THREE.Vector3();
   cam.getWorldDirection(target);
-  const focusDistance = 12; // neutral default; scene-specific focus can be added to story data later
-  fx.lens.focus = focusDistance;
-  fx.lens.cInf = 0; // keep every generic demo plane sharp until its shot defines a focus pull
-  gradeFor(fx.grade, "day");
+  fx.lens.focus = focus;
+  fx.lens.cInf = cInf;
+  gradeFor(fx.grade, light);
   fx.grain.seed = frame;
 
   return (
@@ -160,6 +159,28 @@ const OriginalPostStack: React.FC<{ light: "day" | "golden"; focus?: number; cIn
 const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ scene, frame }) => {
   const { camera, scene: threeScene } = useThree();
   const pose = cameraAt(scene, frame);
+  const lightName = scene.light ?? "day";
+  const preset = LIGHTS[lightName];
+  TONE.uLitCol.value.set(...preset.lit);
+  TONE.uShadeCol.value.set(...preset.shade);
+  TONE.uShadeLift.value.set(...preset.lift);
+  TONE.uLambert.value = preset.lambert;
+  TONE.uSideK.value = preset.sideK;
+  TONE.uTerm.value = preset.term;
+  CHAR.uCharTint.value.set(...preset.charTint);
+  CHAR.uCharShade.value = preset.charShade;
+  CHAR.uGrad.value = preset.charGrad;
+  CHAR.uBodyGrad.value = preset.bodyGrad;
+  CHAR.uSideTint.value.set(...preset.sideTint);
+  const az = THREE.MathUtils.degToRad(preset.az);
+  const el = THREE.MathUtils.degToRad(preset.el);
+  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+  const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+  const sunDirection = forward.multiplyScalar(Math.cos(az) * Math.cos(el))
+    .addScaledVector(right, Math.sin(az) * Math.cos(el))
+    .addScaledVector(up, Math.sin(el));
+  const sunPosition = camera.position.clone().addScaledVector(sunDirection, 100);
   const background = useMemo(() => new THREE.Color(scene.background), [scene.background]);
   const fog = useMemo(
     () => scene.fog ? new THREE.Fog(scene.fog.color, scene.fog.near, scene.fog.far) : null,
@@ -178,10 +199,10 @@ const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ sce
 
   return (
     <>
-      <hemisphereLight args={["#fff1d8", "#53634f", 0.45]} />
-      <ambientLight intensity={0.18} />
+      <hemisphereLight args={[preset.sky, preset.ground, preset.hemiI]} />
+      <ambientLight intensity={0.12} />
       <directionalLight
-        position={[7, 11, 6]} intensity={2.2} color="#fff2df"
+        position={sunPosition.toArray() as [number, number, number]} intensity={preset.sunI} color={preset.sunCol}
         castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}
         shadow-camera-left={-14} shadow-camera-right={14}
         shadow-camera-top={14} shadow-camera-bottom={-14}
