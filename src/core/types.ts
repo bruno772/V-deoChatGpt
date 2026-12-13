@@ -36,6 +36,7 @@ export type SceneDefinition = {
   environment?: WorldDefinition;
   light?: "day" | "golden";
   depthOfField?: { focus?: number; cInf?: number };
+  transitionIn?: { type: "crossfade"; duration: number };
   camera: CameraKeyframe[]; entities: SceneEntity[];
 };
 export type WorldGroundKind = "grass" | "cobble" | "stone" | "wood" | "brick";
