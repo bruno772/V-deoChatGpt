@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Batch, V, boxGeo, lam, house, prop, type Kit } from "../../templates/bridge/build";
+import { Batch, house, prop, setBuildSightLines, type Kit } from "../../templates/bridge/build";
 import { grassHD, cobbleHD } from "../../templates/bridge/paint";
 import type { Vec3 } from "./types";
 
@@ -30,6 +30,7 @@ export function buildWorld(definition: WorldDefinition, kit: Kit = {}): THREE.Gr
   const root = new THREE.Group();
   root.name = "OriginalStyleWorld";
   const batch = new Batch();
+  setBuildSightLines([]);
 
   for (const tile of definition.ground ?? []) {
     const geometry = new THREE.PlaneGeometry(tile.size[0], tile.size[1]);
