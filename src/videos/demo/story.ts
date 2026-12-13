@@ -68,7 +68,6 @@ export const demoStory: ShortStory = {
         { frame: 149, position: [3.55, 3.0, 7.4], lookAt: [0.8, 1.25, 0.2], fov: 34 }
       ],
       entities: [
-        ...neighborhood,
         { id: "walker", kind: "character", characterStyle: "townsfolk", characterVariant: 1, characterMode: "stand", expression: "neutral", color: "#e36f45", position: [1.55, 0, 1.35] }
       ]
     }
