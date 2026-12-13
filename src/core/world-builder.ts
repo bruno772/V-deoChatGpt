@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Batch, house, prop, setBuildSightLines, type Kit } from "../../templates/bridge/build";
+import { Batch, house, lam, prop, setBuildSightLines, type Kit } from "../../templates/bridge/build";
 import { grassHD, cobbleHD } from "../../templates/bridge/paint";
 import type { Vec3 } from "./types";
 
