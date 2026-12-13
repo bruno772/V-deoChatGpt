@@ -31,7 +31,7 @@ Construir um fluxo reutilizável para produzir Shorts animados sobre assuntos va
 
 ## Estrutura de projeto adicionada
 - `src/core/types.ts`: contrato genérico de histórias, cenas, entidades e keyframes.
-- `src/core/timeline.ts`: seleção de cenas, interpolação suave de câmera/objetos e verificação de intervalos.
+- `src/core/timeline.ts`: seleção de cenas, interpolação suave de câmera/objetos, crossfade A/B centralizado e verificação de intervalos.
 - `src/core/SceneRenderer.tsx`: renderizador inicial declarativo em Three.js/React Three Fiber, com primitivas 3D e personagens ilustrados provisórios em cartões 2D.
 - `src/videos/demo/story.ts`: demonstração técnica neutra com duas cenas, câmera e personagem animados.
 - `src/Root.tsx`: registra `GenericSceneDemo` e mantém `BridgeReference` separada.
@@ -42,7 +42,7 @@ Construir um fluxo reutilizável para produzir Shorts animados sobre assuntos va
 - A nova pasta `src/core/` não importa a história da ponte.
 - A demonstração `src/videos/demo/` é apenas um teste estrutural, não um Short final.
 - `templates/bridge/` continua preservado como referência visual/técnica. Não foi declarado como motor genérico.
-- Os efeitos avançados de pós-processamento (profundidade de campo, color grading e granulação) ainda não foram conectados ao renderizador genérico.
+- O renderizador genérico já conecta ink, profundidade de campo, bloom, tone mapping e color grading originais; granulação permanece desativada como na referência.
 - O sistema de áudio ainda não foi integrado ao novo fluxo.
 - O projeto agora tem `npm run typecheck` e um workflow do GitHub Actions para verificar TypeScript em pushes e pull requests.
 
