@@ -8,7 +8,8 @@ import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "
 import type { Outfit } from "../../templates/bridge/toon";
 import { bodyFront, townsfolk, soldier, KID, OFFICER, Pen } from "../../templates/bridge/toon";
 import { cardShade } from "../../templates/bridge/cardshade";
-import { twoTone, TONE, CHAR } from "../../templates/bridge/shade";\nimport { LIGHTS } from "../../templates/bridge/lights";
+import { twoTone, TONE, CHAR } from "../../templates/bridge/shade";
+import { LIGHTS } from "../../templates/bridge/lights";
 import { InkPass, NOINK } from "../../templates/bridge/ink";
 import { LensBlur, GrainEffect } from "../../templates/bridge/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../../templates/bridge/grade";
