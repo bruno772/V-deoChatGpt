@@ -9,7 +9,7 @@ const environment = {
     { id: "family-house", position: [0, 0, -2] as [number, number, number], size: [3.4, 2.5, 2.2] as [number, number, number], style: 0 }
   ],
   structures: [
-    { id: "side-fence", kind: "wood-fence", position: [-4.8, 0, 0.25], size: [3.4, 0.82, 0.12] }
+    { id: "side-fence", kind: "wood-fence" as const, position: [-4.8, 0, 0.25] as [number, number, number], size: [3.4, 0.82, 0.12] as [number, number, number] }
   ],
   props: [
     { id: "oak-tree", model: "tree_oak", position: [3.45, 0, -1] as [number, number, number], height: 4.2 },
