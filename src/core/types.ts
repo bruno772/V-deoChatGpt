@@ -24,7 +24,9 @@ export type SceneEntity = {
 };
 export type SceneDefinition = {
   id: string; start: number; end: number; background: string;
-  fog?: { color: string; near: number; far: number };\n  light?: "day" | "golden";\n  depthOfField?: { focus?: number; cInf?: number };
+  fog?: { color: string; near: number; far: number };
+  light?: "day" | "golden";
+  depthOfField?: { focus?: number; cInf?: number };
   camera: CameraKeyframe[]; entities: SceneEntity[];
 };
 export type ShortStory = {
