@@ -3,7 +3,8 @@ import * as THREE from "three";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
-import type { SceneDefinition, SceneEntity, ShortStory } from "./types";
+import type { SceneDefinition, SceneEntity, ShortStory, SurfaceStyle } from "./types";
+import { grass, cobble, stone, planks, brick, roof } from "../../templates/bridge/paint";
 import { cameraAt, entityAt, sceneAt } from "./timeline";
 
 function makeCharacterTexture(shirtColor: string) {
@@ -193,6 +194,18 @@ function makeCharacterTexture(shirtColor: string) {
   return texture;
 }
 
+function surfaceTexture(surface?: SurfaceStyle, color = "#a94f43") {
+  switch (surface) {
+    case "grass": return grass();
+    case "cobble": return cobble();
+    case "stone": return stone();
+    case "wood": return planks();
+    case "brick": return brick();
+    case "roof": return roof(color);
+    default: return null;
+  }
+}
+
 const Primitive: React.FC<{ entity: SceneEntity; frame: number }> = ({ entity, frame }) => {
   const pose = entityAt(entity, frame);
   const geometry = useMemo(() => {
@@ -203,12 +216,14 @@ const Primitive: React.FC<{ entity: SceneEntity; frame: number }> = ({ entity, f
       default: return new THREE.BoxGeometry(1, 1, 1);
     }
   }, [entity.kind]);
+  const surface = useMemo(() => entity.kind === "character" ? null : surfaceTexture(entity.surface, entity.color), [entity.kind, entity.surface, entity.color]);
   const material = useMemo(() => new THREE.MeshStandardMaterial({
-    color: entity.color,
-    roughness: entity.roughness ?? 0.82,
+    color: surface ? "#ffffff" : entity.color,
+    map: surface,
+    roughness: entity.roughness ?? 0.86,
     metalness: entity.metalness ?? 0,
     side: entity.kind === "plane" ? THREE.DoubleSide : THREE.FrontSide,
-  }), [entity.color, entity.roughness, entity.metalness, entity.kind]);
+  }), [entity.color, entity.roughness, entity.metalness, entity.kind, surface]);
   const characterTexture = useMemo(
     () => entity.kind === "character" ? makeCharacterTexture(entity.color) : null,
     [entity.kind, entity.color]
