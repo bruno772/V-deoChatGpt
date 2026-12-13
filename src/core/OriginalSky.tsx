@@ -37,7 +37,10 @@ function createOriginalSky(light: "day" | "golden") {
     c2: { value: untone(look.sky.c[2]) },
     c3: { value: untone(look.sky.c[3]) },
     c4: { value: untone(look.sky.c[4]) },
-    e: { value: new THREE.Vector4(...look.sky.e.slice(1).map((deg) => THREE.MathUtils.degToRad(deg))) },
+    e: { value: new THREE.Vector4(
+      THREE.MathUtils.degToRad(look.sky.e[1]), THREE.MathUtils.degToRad(look.sky.e[2]),
+      THREE.MathUtils.degToRad(look.sky.e[3]), THREE.MathUtils.degToRad(look.sky.e[4]),
+    ) },
   };
   const skyMaterial = new THREE.ShaderMaterial({
     uniforms,
