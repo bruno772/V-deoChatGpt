@@ -34,7 +34,6 @@ export const demoStory: ShortStory = {
       light: "day",
       environment,
       depthOfField: { focus: 14, cInf: 13 },
-      fog: { color: "#91cfee", near: 20, far: 78 },
       camera: [
         { frame: 0, position: [7.4, 5.5, 12.8], lookAt: [0.3, 1.25, 0], fov: 43 },
         { frame: 149, position: [5.3, 4.3, 10.1], lookAt: [0.35, 1.3, 0], fov: 39 }
@@ -65,7 +64,6 @@ export const demoStory: ShortStory = {
       light: "golden",
       environment,
       depthOfField: { focus: 10, cInf: 16 },
-      fog: { color: "#f3b17c", near: 22, far: 85 },
       camera: [
         { frame: 0, position: [4.8, 3.7, 9.4], lookAt: [0.65, 1.25, 0.1], fov: 38 },
         { frame: 149, position: [3.55, 3.0, 7.4], lookAt: [0.8, 1.25, 0.2], fov: 34 }
