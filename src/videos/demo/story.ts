@@ -48,7 +48,7 @@ export const demoStory: ShortStory = {
           characterMode: "stroll",
           expression: "smile",
           characterSeed: 5,
-          color: "#e36f45,
+          color: "#e36f45",
           position: [-2.7, 0, 1.35],
           motion: [
             { frame: 0, position: [-2.7, 0, 1.35] },
