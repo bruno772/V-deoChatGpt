@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, useCurrentFrame, continueRender, delayRender } from "remotion";
+import { AbsoluteFill, useCurrentFrame, continueRender, delayRender, getRemotionEnvironment } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
@@ -19,6 +19,8 @@ import { OriginalSky } from "./OriginalSky";
 import type { SceneDefinition, SceneEntity, ShortStory, CharacterStyle, CharacterMode } from "./types";
 import { cameraAt, entityAt, sceneLayersAt } from "./timeline";
 import { buildWorld } from "./world-builder";
+
+const IS_STUDIO = getRemotionEnvironment().isStudio;
 
 function surfaceTexture(surface?: SceneEntity["surface"], color = "#a94f43") {
   switch (surface) {
@@ -51,8 +53,10 @@ const Character: React.FC<{ entity: SceneEntity; frame: number }> = ({ entity, f
   const texture = useMemo(() => {
     const t = new THREE.CanvasTexture(canvas);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
-    t.generateMipmaps = true;
+    t.anisotropy = 1;
+    t.generateMipmaps = false;
+    t.minFilter = THREE.LinearFilter;
+    t.magFilter = THREE.LinearFilter;
     return t;
   }, [canvas]);
   const outfit = useMemo(() => outfitFor(entity.characterStyle, entity.characterVariant ?? 0, entity.color), [entity.characterStyle, entity.characterVariant, entity.color]);
@@ -157,8 +161,8 @@ const OriginalPostStack: React.FC<{ light: "day" | "golden"; focus?: number; cIn
   return (
     <EffectComposer multisampling={4}>
       <primitive object={fx.ink} dispose={null} />
-      <primitive object={fx.lens.pre} dispose={null} />
-      <primitive object={fx.lens.main} dispose={null} />
+      {!IS_STUDIO && <primitive object={fx.lens.pre} dispose={null} />}
+      {!IS_STUDIO && <primitive object={fx.lens.main} dispose={null} />}
       <primitive object={fx.bloom} dispose={null} />
       <primitive object={fx.tone} dispose={null} />
       <primitive object={fx.grade} dispose={null} />
@@ -236,7 +240,7 @@ const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ sce
       <ambientLight intensity={0.12} />
       <directionalLight
         position={sunPosition.toArray() as [number, number, number]} target-position={camera.position.toArray() as [number, number, number]} intensity={preset.sunI} color={preset.sunCol}
-        castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}
+        castShadow shadow-mapSize-width={IS_STUDIO ? 1024 : 2048} shadow-mapSize-height={IS_STUDIO ? 1024 : 2048}
         shadow-camera-left={-14} shadow-camera-right={14}
         shadow-camera-top={14} shadow-camera-bottom={-14}
         shadow-bias={preset.bias} shadow-normalBias={preset.normalBias}
@@ -253,7 +257,7 @@ const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ sce
 const SceneLayerView: React.FC<{ story: ShortStory; scene: SceneDefinition; localFrame: number; alpha: number }> = ({ story, scene, localFrame, alpha }) => (
   <AbsoluteFill style={{ opacity: alpha, backgroundColor: scene.background }}>
     <ThreeCanvas
-      width={story.width} height={story.height} shadows
+      width={story.width} height={story.height} dpr={IS_STUDIO ? 0.5 : 1} shadows
       gl={{ antialias: false, stencil: false, powerPreference: "high-performance", preserveDrawingBuffer: true, toneMappingExposure: 1.0 }}
       camera={{ position: [0, 4, 10], fov: 40, near: 0.2, far: 1500 }}
     >
