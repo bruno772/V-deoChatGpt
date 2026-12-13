@@ -8,7 +8,7 @@ import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "
 import type { Outfit } from "../../templates/bridge/toon";
 import { bodyFront, townsfolk, soldier, KID, OFFICER, Pen } from "../../templates/bridge/toon";
 import { cardShade } from "../../templates/bridge/cardshade";
-import { twoTone } from "../../templates/bridge/shade";
+import { twoTone, TONE, CHAR } from "../../templates/bridge/shade";\nimport { LIGHTS } from "../../templates/bridge/lights";
 import { InkPass, NOINK } from "../../templates/bridge/ink";
 import { LensBlur, GrainEffect } from "../../templates/bridge/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../../templates/bridge/grade";
@@ -113,7 +113,7 @@ const makeBloom = () => new BloomEffect({
   mipmapBlur: true, levels: 6, radius: 0.6,
 });
 
-const OriginalPostStack: React.FC = () => {
+const OriginalPostStack: React.FC<{ light: "day" | "golden"; focus?: number; cInf?: number }> = ({ light, focus = 12, cInf = 0 }) => {
   const { camera, scene } = useThree();
   const cam = camera as THREE.PerspectiveCamera;
   const fx = useMemo(() => ({
@@ -184,11 +184,11 @@ const SceneContent: React.FC<{ scene: SceneDefinition; frame: number }> = ({ sce
         castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048}
         shadow-camera-left={-14} shadow-camera-right={14}
         shadow-camera-top={14} shadow-camera-bottom={-14}
-        shadow-bias={-0.00025} shadow-normalBias={0.025}
+        shadow-bias={preset.bias} shadow-normalBias={preset.normalBias}
       />
-      <directionalLight position={[-7, 5, -5]} intensity={0.28} color="#a9caff" />
+      <directionalLight position={[-7, 5, -5]} intensity={0.18} color={preset.sky} />
       {scene.entities.map((entity) => <Primitive key={entity.id} entity={entity} frame={frame} />)}
-      <OriginalPostStack />
+      <OriginalPostStack light={lightName} focus={scene.depthOfField?.focus} cInf={scene.depthOfField?.cInf} />
     </>
   );
 };
