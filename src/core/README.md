@@ -1,19 +1,31 @@
 # Motor genérico de cenas
 
-Esta pasta é a primeira separação entre **motor** e **história**.
+Esta pasta separa **motor** e **história**.
 
-- `types.ts`: contrato dos dados de uma história, cenas, entidades, câmera e keyframes.
+- `types.ts`: contrato de histórias, cenas, entidades, materiais e keyframes.
 - `timeline.ts`: seleção de cena, interpolação suave de câmera/objetos e verificação das faixas de frames.
-- `SceneRenderer.tsx`: renderizador inicial de cenas 3D declarativas.
+- `SceneRenderer.tsx`: renderizador declarativo com primitivas 3D, personagem ilustrado provisório e materiais procedurais.
+
+## Materiais reaproveitados
+
+O renderizador pode receber `surface` em uma entidade:
+- `grass`: grama pintada.
+- `cobble`: pedras de caminho.
+- `stone`: alvenaria de pedra.
+- `wood`: tábuas.
+- `brick`: tijolos.
+- `roof`: telhas na cor-base da entidade.
+
+Essas texturas usam os pintores já existentes em `templates/bridge/paint.ts`. O conteúdo visual é reutilizado; a história, o elenco, a cidade e a composição da ponte não são importados para vídeos novos.
 
 ## Regra de arquitetura
 
-Uma história nova deve morar em `src/videos/<slug>/` e fornecer dados próprios. O motor em `src/core/` não deve importar arquivos de uma história específica.
+Uma história nova deve morar em `src/videos/<slug>/` e fornecer dados próprios. O motor em `src/core/` não deve importar arquivos de uma história específica. Recursos visuais genéricos podem ser reaproveitados de `templates/bridge/` depois de isolados e validados.
 
-## Limites desta primeira versão
+## Limites atuais
 
-- Primitivas 3D e personagens provisórios feitos com geometria simples.
-- Animação por keyframes de posição, rotação e escala.
-- Câmera com keyframes.
-- Ainda não inclui transições entre cenas, personagens 2D ilustrados, sistema de assets, áudio ou os efeitos visuais avançados da referência.
-- O renderizador ainda não foi instalado, compilado nem testado no Codespaces. Esta é uma estrutura inicial para revisão e validação, não uma pipeline pronta.
+- O personagem ainda é um desenho 2D único em billboard; não tem rig, ciclo de caminhada articulado nem expressões animáveis.
+- Os efeitos avançados de pós-processamento (color grading, profundidade de campo e granulação) ainda não estão conectados.
+- Ainda não há transições entre cenas nem sistema de áudio.
+- As texturas procedurais são uma primeira integração; precisam ser avaliadas em render real e ajustadas para cada material/escala.
+- Execute `npm run typecheck` para verificar o TypeScript. O workflow `.github/workflows/validate.yml` também executa essa verificação no GitHub Actions.
