@@ -79,3 +79,32 @@ export function validateStoryTimeline(scenes: SceneDefinition[], durationInFrame
   }
   return errors;
 }
+
+
+export type SceneLayer = { scene: SceneDefinition; localFrame: number; alpha: number };
+
+/** Reproduces the source project's centered A/B crossfade: the outgoing shot holds its final pose
+ * while the incoming shot begins at its first pose. Unconfigured cuts remain instantaneous. */
+export function sceneLayersAt(scenes: SceneDefinition[], frame: number): SceneLayer[] {
+  if (!scenes.length) throw new Error("A story must contain at least one scene.");
+  const sorted = [...scenes].sort((a, b) => a.start - b.start);
+  for (let index = 1; index < sorted.length; index++) {
+    const incoming = sorted[index];
+    const duration = incoming.transitionIn?.type === "crossfade"
+      ? Math.max(1, Math.floor(incoming.transitionIn.duration))
+      : 0;
+    if (!duration) continue;
+    const start = incoming.start - duration / 2;
+    const end = incoming.start + duration / 2;
+    if (frame >= start && frame < end) {
+      const outgoing = sorted[index - 1];
+      const progress = clamp01((frame - start + 1) / (duration + 1));
+      return [
+        { scene: outgoing, localFrame: Math.min(frame - outgoing.start, outgoing.end - outgoing.start - 1), alpha: 1 },
+        { scene: incoming, localFrame: Math.max(0, frame - incoming.start), alpha: progress },
+      ];
+    }
+  }
+  const scene = sceneAt(sorted, frame);
+  return [{ scene, localFrame: frame - scene.start, alpha: 1 }];
+}
