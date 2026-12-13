@@ -33,9 +33,15 @@ export type SceneEntity = {
 export type SceneDefinition = {
   id: string; start: number; end: number; background: string;
   fog?: { color: string; near: number; far: number };
+  environment?: WorldDefinition;
   light?: "day" | "golden";
   depthOfField?: { focus?: number; cInf?: number };
   camera: CameraKeyframe[]; entities: SceneEntity[];
+};
+export type WorldDefinition = {
+  ground?: { id: string; kind: "grass" | "cobble"; position: Vec3; size: [number, number] }[];
+  houses?: { id: string; position: Vec3; size: [number, number, number]; rotationY?: number; style?: number }[];
+  props?: { id: string; model: string; position: Vec3; height: number; rotationY?: number }[];
 };
 export type ShortStory = {
   id: string; title: string; fps: number; width: number; height: number;
