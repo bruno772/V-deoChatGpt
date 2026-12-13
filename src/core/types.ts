@@ -6,6 +6,7 @@ export type TransformKeyframe = { frame: number; position?: Vec3; rotation?: Vec
 export type CameraKeyframe = { frame: number; position: Vec3; lookAt: Vec3; fov?: number };
 export type SurfaceStyle = "grass" | "cobble" | "stone" | "wood" | "brick" | "roof";
 export type CharacterStyle = "townsfolk" | "soldier" | "kid" | "officer";
+export type CharacterMode = "march" | "stroll" | "stand" | "sit" | "fall";
 export type PrimitiveKind = "box" | "sphere" | "cylinder" | "plane" | "character";
 export type SceneEntity = {
   id: string;
@@ -13,6 +14,13 @@ export type SceneEntity = {
   color: string;
   surface?: SurfaceStyle;
   characterStyle?: CharacterStyle;
+  characterVariant?: number;
+  characterMode?: CharacterMode;
+  characterFacing?: -1 | 0 | 1;
+  characterSeed?: number;
+  characterWave?: number;
+  characterTilt?: number;
+  characterHeadTilt?: number;
   expression?: Expr;
   position: Vec3;
   rotation?: Vec3;
