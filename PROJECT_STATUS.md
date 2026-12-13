@@ -50,7 +50,7 @@ Construir um fluxo reutilizável para produzir Shorts animados sobre assuntos va
 - O usuário já instalou as dependências no Codespaces e abriu o Remotion Studio.
 - `GenericSceneDemo` foi aberto; a primeira versão foi considerada visualmente fraca pelo usuário.
 - As texturas procedurais foram conectadas ao renderizador e aplicadas ao gramado, caminho, telhado, porta e varanda da demonstração.
-- Ainda falta executar `npm run typecheck` e confirmar o resultado do workflow automático.
+- `npm run typecheck` passou no GitHub Actions (execução do commit `fbd3275`).
 - Nenhum MP4 final foi renderizado e inspecionado após estas mudanças.
 - A aparência final, desempenho WebGL e compatibilidade no Chromium do Codespaces ainda precisam de validação visual.
 
