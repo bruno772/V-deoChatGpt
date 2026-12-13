@@ -5,8 +5,8 @@ import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
-import type { Outfit } from "../../templates/bridge/toon";
-import { bodyFront, townsfolk, soldier, KID, OFFICER, SKINS, Pen } from "../../templates/bridge/toon";
+import type { Outfit, SideOpts } from "../../templates/bridge/toon";
+import { bodyFront, bodySide, townsfolk, soldier, KID, OFFICER, SKINS, Pen } from "../../templates/bridge/toon";
 import { cardShade, CARD_K } from "../../templates/bridge/cardshade";
 import { twoTone, TONE, CHAR } from "../../templates/bridge/shade";
 import { LIGHTS, LOOK } from "../../templates/bridge/lights";
@@ -67,25 +67,46 @@ const Character: React.FC<{ entity: SceneEntity; frame: number }> = ({ entity, f
     depthPacking: THREE.RGBADepthPacking, map: texture, alphaTest: 0.5, side: THREE.DoubleSide,
   }), [texture]);
 
+  // Match the source cast: use a profile drawing when the character travels across the camera,
+  // and keep the front drawing when the movement points mostly toward/away from the camera.
+  const travel = entity.motion?.length
+    ? new THREE.Vector3(
+        (entity.motion[entity.motion.length - 1].position ?? entity.position)[0] - (entity.motion[0].position ?? entity.position)[0],
+        0,
+        (entity.motion[entity.motion.length - 1].position ?? entity.position)[2] - (entity.motion[0].position ?? entity.position)[2],
+      )
+    : new THREE.Vector3();
+  const cameraRight = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+  const screenTravel = travel.dot(cameraRight);
+  const useProfile = travel.lengthSq() > 0.0001 && Math.abs(screenTravel) / travel.length() > 0.57;
+  const mirrorProfile = screenTravel < 0;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not create the original toon drawing canvas.");
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  bodyFront(new Pen(ctx), outfit, {
-    phase: frame / 30, expr: entity.expression ?? "neutral",
-    mode: entity.characterMode ?? (entity.motion?.length ? "march" : "stand") as CharacterMode,
-    facing: entity.characterFacing ?? 0,
-    tilt: entity.characterTilt ?? 0,
-    headTilt: entity.characterHeadTilt ?? 0,
-    wave: entity.characterWave,
-    light: -Math.PI / 4, seed: entity.characterSeed ?? 3,
-  });
+  if (useProfile) {
+    const sideMode: SideOpts["mode"] = entity.characterMode === "stand" ? "stand" : "march";
+    bodySide(new Pen(ctx), outfit, {
+      phase: frame / 30, expr: entity.expression ?? "neutral",
+      mode: sideMode, light: -Math.PI / 4, seed: entity.characterSeed ?? 3,
+    });
+  } else {
+    bodyFront(new Pen(ctx), outfit, {
+      phase: frame / 30, expr: entity.expression ?? "neutral",
+      mode: entity.characterMode ?? (entity.motion?.length ? "march" : "stand") as CharacterMode,
+      facing: entity.characterFacing ?? 0,
+      tilt: entity.characterTilt ?? 0,
+      headTilt: entity.characterHeadTilt ?? 0,
+      wave: entity.characterWave,
+      light: -Math.PI / 4, seed: entity.characterSeed ?? 3,
+    });
+  }
   texture.needsUpdate = true;
 
   useEffect(() => () => { texture.dispose(); material.dispose(); depthMaterial.dispose(); }, [texture, material, depthMaterial]);
 
   const yaw = Math.atan2(camera.position.x - pose.position[0], camera.position.z - pose.position[2]);
-  const size: [number, number, number] = [1.296 * pose.scale[0], 2.16 * pose.scale[1], pose.scale[2]];
+  const size: [number, number, number] = [1.296 * pose.scale[0] * (useProfile && mirrorProfile ? -1 : 1), 2.16 * pose.scale[1], pose.scale[2]];
   return (
     <group position={pose.position} onUpdate={(self) => self.traverse((object) => object.layers.set(NOINK))}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.018, 0]} scale={[0.46 * pose.scale[0], 0.16, 1]}>
