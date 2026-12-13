@@ -6,7 +6,9 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render:reference": "remotion render src/index.ts BridgeReference out/bridge-reference.mp4 --codec h264 --crf 18 --scale 1",
-    "render:demo": "remotion render src/index.ts GenericSceneDemo out/generic-scene-demo.mp4 --codec h264 --crf 18"
+    "render:demo": "remotion render src/index.ts GenericSceneDemo out/generic-scene-demo.mp4 --codec h264 --crf 18",
+    "typecheck": "tsc --noEmit",
+    "validate": "npm run typecheck"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",
