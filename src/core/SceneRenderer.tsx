@@ -69,12 +69,12 @@ const Character: React.FC<{ entity: SceneEntity; frame: number }> = ({ entity, f
   const yaw = Math.atan2(camera.position.x - pose.position[0], camera.position.z - pose.position[2]);
   const size: [number, number, number] = [1.296 * pose.scale[0], 2.16 * pose.scale[1], pose.scale[2]];
   return (
-    <group position={pose.position}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.018, 0]} scale={[0.46 * pose.scale[0], 0.16, 1]} layers={NOINK}>
+    <group position={pose.position} onUpdate={(self) => self.traverse((object) => object.layers.set(NOINK))}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.018, 0]} scale={[0.46 * pose.scale[0], 0.16, 1]}>
         <circleGeometry args={[1, 40]} />
         <meshBasicMaterial color="#30243a" transparent opacity={0.2} depthWrite={false} />
       </mesh>
-      <mesh position={[0, 1.08 * pose.scale[1], 0]} rotation={[0, yaw, 0]} scale={size} layers={NOINK}>
+      <mesh position={[0, 1.08 * pose.scale[1], 0]} rotation={[0, yaw, 0]} scale={size}>
         <planeGeometry args={[1, 1]} />
         <primitive object={material} attach="material" />
       </mesh>
